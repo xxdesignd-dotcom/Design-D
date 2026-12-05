@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0A0909" />
+    <title>Design:D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    />
+    <link rel="stylesheet" href="style.css?v=13" />
+  </head>
+  <body>
+    <h1 class="sr-only">Design:D</h1>
+
+    <div class="top-fade" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="frame header-inner">
+        <nav class="filters" aria-label="분야 필터">
+          <button type="button" class="filter" data-filter="Graphic" aria-pressed="false">
+            <span>Graphic</span>
+          </button>
+          <button type="button" class="filter" data-filter="Editorial" aria-pressed="false">
+            <span>Editorial</span>
+          </button>
+          <button type="button" class="filter" data-filter="Illustration" aria-pressed="false">
+            <span>Illustration</span>
+          </button>
+          <button type="button" class="filter" data-filter="Conference" aria-pressed="false">
+            <span>Conference</span>
+          </button>
+          <button type="button" class="filter" data-filter="Occasions" aria-pressed="false">
+            <span>Occasions</span>
+          </button>
+          <span class="filter-end">
+            <button type="button" class="filter" data-filter="Branding" aria-pressed="false">
+              <span>Branding</span>
+            </button>
+            <a class="email" href="mailto:xxdesignd@gmail.com">
+              <span class="email-text">xxdesignd@gmail.com</span>
+              <span class="email-mark">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="6" width="17" height="12" rx="1.25" />
+                  <path d="M4.2 7.2 12 12.8 19.8 7.2" />
+                </svg>
+              </span>
+            </a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <a class="kakao" href="#" target="_blank" rel="noopener" aria-label="카카오톡으로 문의하기">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.2 6.4h11.6c1.1 0 2 .9 2 2v6.2c0 1.1-.9 2-2 2H11l-3.6 2.8v-2.8H6.2c-1.1 0-2-.9-2-2V8.4c0-1.1.9-2 2-2z" />
+      </svg>
+    </a>
+
+    <main>
+      <div class="frame">
+        <div class="grid" id="grid"></div>
+      </div>
+    </main>
+
+    <div class="work-layer" id="work-layer" hidden>
+      <div class="work-dim"></div>
+      <div
+        class="work-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="work-title"
+        tabindex="-1"
+      >
+        <div class="work-snap-top" aria-hidden="true"></div>
+        <div class="work-copy" id="work-copy"></div>
+        <div class="work-board" id="work-board"></div>
+        <button type="button" class="work-close" aria-label="닫기">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5" />
+          </svg>
+        </button>
+      </div>
+      <div class="work-pin" id="work-pin"></div>
+    </div>
+
+    <div class="logo" id="logo">
+      <div class="logo-measure" id="logo-measure">
+        <span id="measure-design">Design</span><span id="measure-colon">:</span><span id="measure-d">D</span>
+      </div>
+      <a class="logo-anchor" id="logo-anchor" href="https://open.kakao.com/o/s8ir54Zi" target="_blank" rel="noopener" aria-label="카카오톡으로 문의">
+        <span class="logo-design-clip" id="logo-design-clip">
+          <span class="logo-design" id="logo-design">Design</span>
+        </span>
+        <span class="logo-face" id="logo-face"><span class="logo-colon" id="logo-colon">:</span><span class="logo-d">D</span></span>
+      </a>
+    </div>
+
+    <script src="sanity-config.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js?v=13"></script>
+  </body>
+</html>

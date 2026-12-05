@@ -1,0 +1,21 @@
+{
+  "name": "designd-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Design:D 작품 관리 화면. 사이트(index.html)와 따로 실행합니다.",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "@sanity/orderable-document-list": "^1.5.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sanity": "^3.68.3",
+    "styled-components": "^6.1.13"
+  }
+}
