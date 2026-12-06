@@ -942,10 +942,16 @@ function bindGrid() {
 function bindFilters() {
   FILTERS.forEach((button) => {
     button.addEventListener("click", () => {
-      if (document.body.classList.contains("is-work-open")) requestCloseWork();
+      if (document.body.classList.contains("is-work-open")) {
+        workScroll = 0;
+        requestCloseWork();
+      }
       const category = button.dataset.filter;
       activeCategory = activeCategory === category ? null : category;
       applyFilter();
+      const main = document.querySelector("main");
+      if (main) main.scrollTo({ top: 0, behavior: "instant" });
+      syncMobilePreload();
     });
   });
 }
