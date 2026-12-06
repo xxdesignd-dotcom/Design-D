@@ -648,7 +648,6 @@ function cardHasHover(card) {
 }
 
 let mobileTapCard = null;
-let mobileTapBlockClick = false;
 
 function unloadTapMedia(card) {
   if (!card) return;
@@ -827,15 +826,6 @@ function beginMobileTap(card) {
   if (video.readyState < 2) video.addEventListener("loadeddata", startPlay, { once: true });
 }
 
-function mobileTapShouldOpen(card) {
-  if (!cardHasHover(card)) return true;
-  if (card.dataset.tapFailed === "1") return true;
-  if (mobileTapCard === card) return true;
-  if (card.classList.contains("is-playing")) return true;
-  const video = card.querySelector("video");
-  return Boolean(video && video.getAttribute("src") && !video.paused);
-}
-
 function watchMobileTapLeave() {
   if (!mobileLayout() || !mobileTapCard) return;
   if (!cardBeyondPreload(mobileTapCard)) return;
@@ -919,29 +909,17 @@ function bindGrid() {
 
   // 상세 팝업은 designd:open-project 를 받아 연다.
   GRID.addEventListener("pointerdown", (event) => {
-    if (!mobileLayout() || event.pointerType !== "touch") return;
-    mobileTapBlockClick = false;
-    if (event.button !== 0) return;
+    if (!mobileLayout() || event.pointerType !== "touch" || event.button !== 0) return;
     const hit = event.target.closest("[data-project-id]");
     if (!hit) return;
     const card = hit.closest(".card");
-    if (!card || !cardHasHover(card) || mobileTapShouldOpen(card)) return;
+    if (!card || !cardHasHover(card)) return;
     beginMobileTap(card);
-    mobileTapBlockClick = true;
   });
 
   GRID.addEventListener("click", (event) => {
     const hit = event.target.closest("[data-project-id]");
     if (!hit) return;
-    const card = hit.closest(".card");
-    if (mobileLayout() && mobileTapBlockClick) {
-      mobileTapBlockClick = false;
-      return;
-    }
-    if (mobileLayout() && card && !mobileTapShouldOpen(card)) {
-      beginMobileTap(card);
-      return;
-    }
     const id = hit.dataset.projectId;
     const project = projects.find((item) => item.id === id) || null;
     window.dispatchEvent(
