@@ -111,6 +111,14 @@ function textList(value) {
   return value.map((item) => String(item).trim()).filter(Boolean);
 }
 
+function categoryNames(value) {
+  return textList(value);
+}
+
+function categoryKey(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
 function presentProject(project) {
   if (!project) return project;
   return {
@@ -318,9 +326,8 @@ function renderProjects(list) {
     .map((project, index) => {
       const width = project.image.width || 4;
       const height = project.image.height || 5;
-      const tags = (project.categories || [])
-        .map((category) => `<span>${escapeHtml(category)}</span>`)
-        .join("");
+      const names = categoryNames(project.categories);
+      const tags = names.map((category) => `<span>${escapeHtml(category)}</span>`).join("");
       const srcset = cardSrcSet(project.image.base || project.image.src);
       const image = project.image.src
         ? `<img src="${escapeHtml(project.image.src)}"${
@@ -337,7 +344,7 @@ function renderProjects(list) {
         <article
           class="card"
           data-project-id="${escapeHtml(project.id)}"
-          data-categories="${escapeHtml((project.categories || []).join("|"))}"
+          data-categories="${escapeHtml(names.join("|"))}"
           data-cover-width="${width}"
           data-cover-height="${height}"
         >
@@ -506,8 +513,10 @@ function applyFilter() {
   GRID.querySelectorAll(".card").forEach((card) => {
     const categories = (card.getAttribute("data-categories") || "")
       .split("|")
+      .map((item) => item.trim())
       .filter(Boolean);
-    const visible = !activeCategory || categories.includes(activeCategory);
+    const visible =
+      !activeCategory || categories.some((item) => categoryKey(item) === categoryKey(activeCategory));
     card.hidden = !visible;
     if (!visible) {
       if (mobileLayout()) {
