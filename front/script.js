@@ -2709,6 +2709,81 @@ function setupSlide(slide) {
     { passive: true }
   );
 
+  function bindNativeAxisLock() {
+    let active = null;
+
+    function release() {
+      if (!active) return;
+      if (active.sheet) active.sheet.style.overflowY = "";
+      frame.style.overflowX = "";
+      active = null;
+    }
+
+    frame.addEventListener(
+      "touchstart",
+      (event) => {
+        if (!nativeSlide() || event.touches.length !== 1) {
+          release();
+          return;
+        }
+        const touch = event.touches[0];
+        const sheet = frame.closest(".work-sheet");
+        active = {
+          id: touch.identifier,
+          x: touch.clientX,
+          y: touch.clientY,
+          sheet,
+          top: sheet ? sheet.scrollTop : 0,
+          left: frame.scrollLeft,
+          axis: "",
+        };
+      },
+      { passive: true }
+    );
+
+    frame.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!active || !nativeSlide()) {
+          release();
+          return;
+        }
+        const touch = [...event.touches].find((item) => item.identifier === active.id);
+        if (!touch) return;
+        const dx = touch.clientX - active.x;
+        const dy = touch.clientY - active.y;
+        if (!active.axis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          active.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          if (active.axis === "x") {
+            if (active.sheet) {
+              active.sheet.scrollTop = active.top;
+              active.sheet.style.overflowY = "hidden";
+            }
+          } else {
+            frame.scrollLeft = active.left;
+            frame.style.overflowX = "hidden";
+          }
+        }
+        if (active.axis === "x" && active.sheet) active.sheet.scrollTop = active.top;
+        else if (active.axis === "y") frame.scrollLeft = active.left;
+      },
+      { passive: true }
+    );
+
+    frame.addEventListener(
+      "touchend",
+      (event) => {
+        if (!active) return;
+        if ([...event.changedTouches].some((item) => item.identifier === active.id)) release();
+      },
+      { passive: true }
+    );
+    frame.addEventListener("touchcancel", release, { passive: true });
+  }
+
+  bindNativeAxisLock();
+
   function step(direction) {
     if (fits()) return;
     if (nativeSlide()) {
@@ -3418,6 +3493,7 @@ function requestCloseWork() {
 function syncWorkFromLocation() {
   const id = workIdFromHash();
   if (id) openWork(id);
+  else if (mobileLayout()) closeWork({ animate: false });
   else closeWork();
 }
 

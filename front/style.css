@@ -1356,8 +1356,13 @@ body.is-work-open main {
     overflow-x: auto;
     overflow-y: hidden;
     touch-action: pan-x pan-y;
+    scroll-snap-type: x mandatory;
     cursor: auto;
     scrollbar-width: none;
+  }
+
+  .work-slide-frame .work-slide-photo {
+    scroll-snap-align: start;
   }
 
   .work-slide-frame::-webkit-scrollbar {
