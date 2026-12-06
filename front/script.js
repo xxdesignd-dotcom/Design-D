@@ -2120,12 +2120,35 @@ function clearMobileWorkBody(body) {
   body.style.marginBottom = "";
 }
 
+function sheetShiftY(sheet) {
+  const value = getComputedStyle(sheet).transform;
+  if (!value || value === "none") return 0;
+  try {
+    return new DOMMatrix(value).m42 || 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
 function fixedHomeY(sheet, viewportY) {
-  return viewportY - sheet.getBoundingClientRect().top;
+  const layoutTop = sheet.getBoundingClientRect().top - sheetShiftY(sheet);
+  return viewportY - layoutTop;
 }
 
 function flowHomeY(sheet, viewportY) {
   return viewportY - sheet.getBoundingClientRect().top + sheet.scrollTop;
+}
+
+function bindMobileSheetReflow(sheet) {
+  if (!sheet || sheet.dataset.flowReflow === "1") return;
+  sheet.dataset.flowReflow = "1";
+  sheet.addEventListener("transitionend", (event) => {
+    if (event.target !== sheet || event.propertyName !== "transform") return;
+    if (!mobileLayout() || !document.body.classList.contains("is-work-open")) return;
+    if (!WORK_LAYER || !WORK_LAYER.classList.contains("is-open")) return;
+    const pin = document.getElementById("work-pin");
+    if (pin) placeMobileFlowBody(pin, sheet);
+  });
 }
 
 function restoreWorkPin() {
@@ -2252,6 +2275,13 @@ function placeMobileWorkPin() {
   if (sheet) sheet.style.paddingTop = "";
   placeMobileFlowBody(pin, sheet);
   watchMobileWorkFlow(pin, sheet);
+  if (sheet) bindMobileSheetReflow(sheet);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!pin.isConnected || !mobileLayout() || !document.body.classList.contains("is-work-open")) return;
+      placeMobileFlowBody(pin, document.querySelector(".work-sheet"));
+    });
+  }
   if (logoPhase !== "sliding") {
     LOGO.getAnimations().forEach((animation) => animation.cancel());
     LOGO.style.transform = "";
