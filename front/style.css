@@ -1352,6 +1352,26 @@ body.is-work-open main {
     scroll-margin: 0;
   }
 
+  .work-slide-frame {
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x pan-y;
+    cursor: auto;
+    scrollbar-width: none;
+  }
+
+  .work-slide-frame::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-slide-track {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: max-content;
+    transform: none;
+  }
+
   .leaflet-port,
   .leaflet-port * {
     pointer-events: none;

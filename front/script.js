@@ -830,7 +830,10 @@ function beginMobileTap(card) {
 function mobileTapShouldOpen(card) {
   if (!cardHasHover(card)) return true;
   if (card.dataset.tapFailed === "1") return true;
-  return mobileTapCard === card;
+  if (mobileTapCard === card) return true;
+  if (card.classList.contains("is-playing")) return true;
+  const video = card.querySelector("video");
+  return Boolean(video && video.getAttribute("src") && !video.paused);
 }
 
 function watchMobileTapLeave() {
@@ -2525,7 +2528,15 @@ function setupSlide(slide) {
     return track.scrollWidth <= frame.clientWidth + 1;
   }
 
+  function nativeSlide() {
+    return window.matchMedia("(max-width: 700px)").matches;
+  }
+
   function paint(value) {
+    if (nativeSlide()) {
+      track.style.transform = "";
+      return;
+    }
     const { min, max } = limits();
     state.offset = Math.min(max, Math.max(min, value));
     track.style.transform = `translate3d(${state.offset}px, 0, 0)`;
@@ -2576,7 +2587,7 @@ function setupSlide(slide) {
 
   function syncPrev() {
     if (!prev) return;
-    const show = !fits() && state.offset < -0.5;
+    const show = nativeSlide() ? !fits() && frame.scrollLeft > 0.5 : !fits() && state.offset < -0.5;
     if (Boolean(prev._shown) === show) return;
     prev._shown = show;
     if (show) {
@@ -2599,6 +2610,11 @@ function setupSlide(slide) {
 
   function sync() {
     if (button) button.hidden = fits();
+    if (nativeSlide()) {
+      track.style.transform = "";
+      syncPrev();
+      return;
+    }
     paint(fits() ? 0 : state.offset);
     syncPrev();
   }
@@ -2643,6 +2659,7 @@ function setupSlide(slide) {
   frame.addEventListener(
     "wheel",
     (event) => {
+      if (nativeSlide()) return;
       if (fits() || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       stopMotion();
@@ -2653,6 +2670,7 @@ function setupSlide(slide) {
   );
 
   frame.addEventListener("pointerdown", (event) => {
+    if (nativeSlide()) return;
     if (event.button !== 0 || fits()) return;
     stopMotion();
     state.dragging = true;
@@ -2683,9 +2701,23 @@ function setupSlide(slide) {
   };
   frame.addEventListener("pointerup", endDrag);
   frame.addEventListener("pointercancel", endDrag);
+  frame.addEventListener(
+    "scroll",
+    () => {
+      if (nativeSlide()) syncPrev();
+    },
+    { passive: true }
+  );
 
   function step(direction) {
     if (fits()) return;
+    if (nativeSlide()) {
+      frame.scrollBy({
+        left: direction > 0 ? frame.clientWidth : -frame.clientWidth,
+        behavior: reduced ? "auto" : "smooth",
+      });
+      return;
+    }
     const { min } = limits();
     if (direction > 0) {
       if (state.offset <= min + 1) {
